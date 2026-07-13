@@ -1,0 +1,668 @@
+Claro! Aqui está a versão com sons nas teclas, usando a Web Audio API para gerar tons suaves e agradáveis:
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Futurista</title>
+
+<style>
+/* Reset e animações */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0e1a;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Fundo com partículas animadas */
+.background-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background: 
+        radial-gradient(ellipse at 20% 50%, rgba(0, 180, 255, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(100, 0, 255, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 255, 200, 0.05) 0%, transparent 50%);
+}
+
+.particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: float-particle linear infinite;
+}
+
+@keyframes float-particle {
+    0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Efeito de glow pulsante no fundo */
+.glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: pulse-glow 4s ease-in-out infinite alternate;
+    z-index: 0;
+}
+
+.glow-orb-1 {
+    width: 400px;
+    height: 400px;
+    top: -100px;
+    right: -100px;
+    background: rgba(0, 150, 255, 0.3);
+    animation-delay: 0s;
+}
+
+.glow-orb-2 {
+    width: 350px;
+    height: 350px;
+    bottom: -100px;
+    left: -100px;
+    background: rgba(150, 0, 255, 0.3);
+    animation-delay: 2s;
+}
+
+@keyframes pulse-glow {
+    0% { transform: scale(1) rotate(0deg); opacity: 0.2; }
+    100% { transform: scale(1.3) rotate(15deg); opacity: 0.5; }
+}
+
+/* Container da calculadora */
+.calculator-wrapper {
+    position: relative;
+    z-index: 1;
+    padding: 20px;
+}
+
+.calculadora {
+    width: 360px;
+    background: rgba(17, 24, 39, 0.85);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 25px;
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(0, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.calculadora:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 30px 70px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(0, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Cabeçalho */
+.calculator-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.calculator-brand {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.relogio {
+    color: #00ffff;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Display */
+.display-wrapper {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+#display {
+    width: 100%;
+    height: 70px;
+    font-size: 32px;
+    font-weight: 300;
+    border: none;
+    border-radius: 16px;
+    text-align: right;
+    padding: 0 20px;
+    background: rgba(0, 0, 0, 0.4);
+    color: #e0f7fa;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#display:focus {
+    outline: none;
+    border-color: rgba(0, 255, 255, 0.2);
+}
+
+.display-hint {
+    position: absolute;
+    right: 20px;
+    bottom: 8px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.1);
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+
+/* Grade de botões */
+.botoes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 62px;
+    font-size: 20px;
+    font-weight: 500;
+    border: none;
+    border-radius: 16px;
+    background: rgba(31, 41, 55, 0.6);
+    color: rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    background: rgba(55, 65, 81, 0.8);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+button:active {
+    transform: translateY(0px) scale(0.96);
+}
+
+/* Botões especiais */
+.btn-funcao {
+    background: rgba(30, 58, 95, 0.4);
+    color: rgba(100, 200, 255, 0.8);
+    font-weight: 400;
+}
+
+.btn-funcao:hover {
+    background: rgba(30, 58, 95, 0.6);
+    color: #00e5ff;
+}
+
+.operador {
+    background: rgba(0, 150, 255, 0.15);
+    color: #4fc3f7;
+    font-weight: 600;
+}
+
+.operador:hover {
+    background: rgba(0, 150, 255, 0.25);
+    box-shadow: 0 0 30px rgba(0, 150, 255, 0.1);
+}
+
+.igual {
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: #fff;
+    font-weight: 700;
+    font-size: 24px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0, 200, 80, 0.2);
+}
+
+.igual:hover {
+    background: linear-gradient(135deg, #00e676, #00c853);
+    box-shadow: 0 4px 30px rgba(0, 200, 80, 0.4);
+    transform: translateY(-2px);
+}
+
+.igual:active {
+    transform: translateY(0px) scale(0.96);
+}
+
+.btn-apagar {
+    background: rgba(255, 60, 60, 0.1);
+    color: #ff6b6b;
+}
+
+.btn-apagar:hover {
+    background: rgba(255, 60, 60, 0.2);
+}
+
+.btn-limpar {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-limpar:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* Responsividade */
+@media (max-width: 420px) {
+    .calculadora {
+        width: 100%;
+        max-width: 360px;
+        padding: 20px;
+        border-radius: 24px;
+    }
+    
+    button {
+        height: 56px;
+        font-size: 18px;
+        border-radius: 14px;
+    }
+    
+    #display {
+        height: 60px;
+        font-size: 28px;
+        padding: 0 16px;
+    }
+    
+    .relogio {
+        font-size: 18px;
+    }
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+    width: 4px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.2);
+    border-radius: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Fundo animado -->
+<div class="background-particles" id="particles"></div>
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<div class="calculator-wrapper">
+    <div class="calculadora">
+
+        <div class="calculator-header">
+            <span class="calculator-brand">✦ Calculator</span>
+            <div class="relogio" id="relogio">00:00:00</div>
+        </div>
+
+        <div class="display-wrapper">
+            <input id="display" readonly>
+            <span class="display-hint">█</span>
+        </div>
+
+        <div class="botoes">
+            <button class="btn-funcao" onclick="acaoComSom('limpar')">AC</button>
+            <button class="btn-funcao" onclick="acaoComSom('abrirParenteses')">(</button>
+            <button class="btn-funcao" onclick="acaoComSom('fecharParenteses')">)</button>
+            <button class="operador" onclick="acaoComSom('dividir')">÷</button>
+
+            <button onclick="acaoComSom('7')">7</button>
+            <button onclick="acaoComSom('8')">8</button>
+            <button onclick="acaoComSom('9')">9</button>
+            <button class="operador" onclick="acaoComSom('multiplicar')">×</button>
+
+            <button onclick="acaoComSom('4')">4</button>
+            <button onclick="acaoComSom('5')">5</button>
+            <button onclick="acaoComSom('6')">6</button>
+            <button class="operador" onclick="acaoComSom('subtrair')">−</button>
+
+            <button onclick="acaoComSom('1')">1</button>
+            <button onclick="acaoComSom('2')">2</button>
+            <button onclick="acaoComSom('3')">3</button>
+            <button class="operador" onclick="acaoComSom('somar')">+</button>
+
+            <button onclick="acaoComSom('0')">0</button>
+            <button onclick="acaoComSom('ponto')">.</button>
+            <button class="btn-apagar" onclick="acaoComSom('apagar')">⌫</button>
+            <button class="igual" onclick="acaoComSom('calcular')">=</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const display = document.getElementById("display");
+
+// ========== SISTEMA DE ÁUDIO ==========
+class AudioEngine {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.init();
+    }
+
+    init() {
+        try {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            this.enabled = false;
+        }
+    }
+
+    // Toca um tom com frequência e duração específicas
+    playTone(frequency, duration = 0.06, volume = 0.15, type = 'sine') {
+        if (!this.enabled || !this.ctx) return;
+        
+        try {
+            // Resumo o contexto se estiver suspenso (política de autoplay)
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            
+            osc.type = type;
+            osc.frequency.setValueAtTime(frequency, this.ctx.currentTime);
+            
+            // Envelope suave para evitar clicks
+            gain.gain.setValueAtTime(0, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(volume, this.ctx.currentTime + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            
+            osc.start(this.ctx.currentTime);
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {
+            // Silenciosamente falha se o áudio não estiver disponível
+        }
+    }
+
+    // Sons específicos para cada tipo de tecla
+    somTecla() {
+        this.playTone(800, 0.04, 0.08);
+    }
+
+    somOperador() {
+        this.playTone(600, 0.06, 0.12, 'triangle');
+    }
+
+    somIgual() {
+        this.playTone(1000, 0.08, 0.15, 'sine');
+        setTimeout(() => this.playTone(1200, 0.08, 0.1, 'sine'), 100);
+    }
+
+    somLimpar() {
+        this.playTone(400, 0.1, 0.1, 'sawtooth');
+        setTimeout(() => this.playTone(300, 0.1, 0.08, 'sawtooth'), 80);
+    }
+
+    somApagar() {
+        this.playTone(300, 0.08, 0.08, 'square');
+    }
+
+    somErro() {
+        this.playTone(200, 0.15, 0.1, 'sawtooth');
+        setTimeout(() => this.playTone(180, 0.15, 0.08, 'sawtooth'), 120);
+    }
+}
+
+// Inicializa o motor de áudio
+const audio = new AudioEngine();
+
+// ========== FUNÇÕES DA CALCULADORA COM SOM ==========
+function acaoComSom(acao) {
+    switch(acao) {
+        case 'limpar':
+            audio.somLimpar();
+            limpar();
+            break;
+        case 'apagar':
+            audio.somApagar();
+            apagar();
+            break;
+        case 'calcular':
+            audio.somIgual();
+            calcular();
+            break;
+        case 'somar':
+            audio.somOperador();
+            adicionar('+');
+            break;
+        case 'subtrair':
+            audio.somOperador();
+            adicionar('-');
+            break;
+        case 'multiplicar':
+            audio.somOperador();
+            adicionar('*');
+            break;
+        case 'dividir':
+            audio.somOperador();
+            adicionar('/');
+            break;
+        case 'abrirParenteses':
+            audio.somTecla();
+            adicionar('(');
+            break;
+        case 'fecharParenteses':
+            audio.somTecla();
+            adicionar(')');
+            break;
+        case 'ponto':
+            audio.somTecla();
+            adicionar('.');
+            break;
+        default:
+            // Números
+            audio.somTecla();
+            adicionar(acao);
+            break;
+    }
+}
+
+// Funções da calculadora
+function adicionar(valor) {
+    display.value += valor;
+}
+
+function limpar() {
+    display.value = "";
+}
+
+function apagar() {
+    display.value = display.value.slice(0, -1);
+}
+
+function calcular() {
+    try {
+        let expressao = display.value;
+        expressao = expressao.replace(/×/g, '*').replace(/÷/g, '/');
+        const resultado = eval(expressao);
+        
+        if (!Number.isFinite(resultado)) {
+            display.value = "Erro";
+            audio.somErro();
+        } else {
+            display.value = resultado;
+        }
+    } catch {
+        display.value = "Erro";
+        audio.somErro();
+    }
+}
+
+// ========== RELÓGIO ==========
+function atualizarRelogio() {
+    const agora = new Date();
+    const hora = agora.toLocaleTimeString("pt-BR", { hour12: false });
+    document.getElementById("relogio").innerText = hora;
+}
+
+// ========== PARTÍCULAS ==========
+function criarParticulas() {
+    const container = document.getElementById("particles");
+    const quantas = 25;
+    
+    for (let i = 0; i < quantas; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        
+        const size = 1.5 + Math.random() * 3;
+        particle.style.width = size + "px";
+        particle.style.height = size + "px";
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.animationDuration = (15 + Math.random() * 20) + "s";
+        particle.style.animationDelay = (Math.random() * 20) + "s";
+        particle.style.opacity = 0.1 + Math.random() * 0.3;
+        particle.style.background = `rgba(${100 + Math.random() * 155}, ${200 + Math.random() * 55}, 255, ${0.1 + Math.random() * 0.3})`;
+        
+        container.appendChild(particle);
+    }
+}
+
+// ========== INICIALIZAÇÃO ==========
+setInterval(atualizarRelogio, 1000);
+atualizarRelogio();
+criarParticulas();
+
+// Suporte para teclado
+document.addEventListener('keydown', function(e) {
+    const key = e.key;
+    
+    // Previne comportamento padrão para teclas especiais
+    if (['Enter', 'Backspace', 'Escape'].includes(key)) {
+        e.preventDefault();
+    }
+    
+    if (key >= '0' && key <= '9') {
+        audio.somTecla();
+        adicionar(key);
+    } else if (key === '.') {
+        audio.somTecla();
+        adicionar('.');
+    } else if (key === '+') {
+        audio.somOperador();
+        adicionar('+');
+    } else if (key === '-') {
+        audio.somOperador();
+        adicionar('-');
+    } else if (key === '*') {
+        audio.somOperador();
+        adicionar('*');
+    } else if (key === '/') {
+        audio.somOperador();
+        adicionar('/');
+    } else if (key === 'Enter' || key === '=') {
+        audio.somIgual();
+        calcular();
+    } else if (key === 'Backspace') {
+        audio.somApagar();
+        apagar();
+    } else if (key === 'Escape' || key === 'c' || key === 'C') {
+        audio.somLimpar();
+        limpar();
+    } else if (key === '(') {
+        audio.somTecla();
+        adicionar('(');
+    } else if (key === ')') {
+        audio.somTecla();
+        adicionar(')');
+    }
+});
+
+// Inicializa o áudio na primeira interação (necessário para navegadores)
+document.addEventListener('click', function initAudio() {
+    if (audio.ctx && audio.ctx.state === 'suspended') {
+        audio.ctx.resume();
+    }
+}, { once: true });
+</script>
+
+</body>
+</html>
+```
+
+Novidades com som:
+
+1. Sons diferenciados por tipo de tecla:
+   · Números e parênteses: Tom suave e curto (800Hz)
+   · Operadores: Tom mais grave (600Hz, onda triangular)
+   · Igual: Sequência de dois tons ascendentes (efeito de confirmação)
+   · Apagar: Tom curto e grave (300Hz)
+   · Limpar: Sequência descendente de dois tons (efeito de reset)
+   · Erro: Sons graves e dissonantes para indicar erro
+2. Sistema de áudio profissional:
+   · Usa Web Audio API (não precisa de arquivos externos)
+   · Envelopes suaves para evitar clicks e pops
+   · Volume balanceado para não ser intrusivo
+   · Resume automaticamente o contexto de áudio na primeira interação
+3. Feedback sonoro consistente:
+   · Cada tecla tem seu próprio "timbre"
+   · O som do igual é mais longo e satisfatório
+   · Sons de erro ajudam a identificar problemas rapidamente
+4. Compatibilidade:
+   · Funciona em todos os navegadores modernos
+   · Fallback silencioso se o áudio não estiver disponível
+   · Respeita políticas de autoplay dos navegadores
+
+A calculadora agora oferece uma experiência multissensorial com feedback tátil (animações) e sonoro (tons musicais)!
